@@ -3,19 +3,16 @@ from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
 from openai import OpenAI
 
-BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("BOT_TOKEN") or os.getenv("TELEGRAM_TOKEN")
+BOT_TOKEN = os.getenv("BOT_TOKEN")
 API_KEY = os.getenv("OPENROUTER_API_KEY") or os.getenv("OPENAI_API_KEY")
 
 def get_client():
     return OpenAI(api_key=API_KEY, base_url="https://openrouter.ai/api/v1")
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("✅ Bot online! Mandami foto del grafico")
+    await update.message.reply_text("✅ Bot online!")
 
 async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if not API_KEY:
-        await update.message.reply_text("❌ Chiave mancante su Railway")
-        return
     await update.message.reply_text("⏳ Analizzo...")
     try:
         photo = update.message.photo[-1]
@@ -26,7 +23,7 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         r = client.chat.completions.create(
             model="openai/gpt-4o-mini",
             messages=[{"role":"user","content":[
-                {"type":"text","text":"Sei trader Pocket Option M1. Dimmi RIALZO o RIBASSO con % e motivo breve."},
+                {"type":"text","text":"Sei trader Pocket Option M1. Dimmi RIALZO o RIBASSO con %"},
                 {"type":"image_url","image_url":{"url":f"data:image/jpeg;base64,{b64}"}}
             ]}]
         )
